@@ -59,23 +59,30 @@ export default function Orders() {
   };
 
   return (
-    <div className="space-y-3">
-      <h2 className="text-xl font-bold">Orders {role === "staff" && "(assigned to you)"}</h2>
+     <div
+      className="stitchbook-shell box-border flex min-h-screen w-full items-center justify-center bg-cover bg-center bg-no-repeat px-4 py-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(246, 242, 234, 0.45), rgba(48, 41, 35, 0.30)), url('/images/orders.webp')",
+      }}
+    >
+    <div className="w-[80%] min-w-0 space-y-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-espresso">Orders {role === "staff" && "(assigned to you)"}</h2>
       {orders.map((o) => (
-        <div key={o._id} className="bg-white p-3 rounded shadow flex flex-wrap justify-between items-center gap-2">
+        <div key={o._id} className="flex flex-col gap-4 rounded-xl border border-line bg-paper p-4 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <p className="font-semibold">{o.orderCode} — {o.customerId?.name}</p>
-            <p className="text-sm text-gray-600">{o.garmentType} • Delivery {new Date(o.deliveryDate).toLocaleDateString()} • ₹{o.price}</p>
+            <p className="font-semibold text-espresso">{o.orderCode} — {o.customerId?.name}</p>
+            <p className="text-sm text-muted">{o.garmentType} • Delivery {new Date(o.deliveryDate).toLocaleDateString()} • ₹{o.price}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className={`px-2 py-1 text-xs rounded ${
-              o.stage === "Delivered" ? "bg-green-200" :
-              o.stage === "Ready" ? "bg-blue-200" :
-              o.stage === "Stitching" ? "bg-yellow-200" : "bg-gray-200"
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              o.stage === "Delivered" ? "bg-sage-light text-sage" :
+              o.stage === "Ready" ? "bg-sand text-coffee" :
+              o.stage === "Stitching" ? "bg-amber-100 text-amber-800" : "bg-ivory text-muted"
             }`}>{o.stage}</span>
             
             {o.stage !== "Delivered" && (
-              <button onClick={() => advance(o._id)} className="bg-gray-800 text-white px-3 py-1 rounded text-sm">Next Stage</button>
+              <button onClick={() => advance(o._id)} className="rounded-lg bg-espresso px-3 py-2 text-sm font-medium text-white transition hover:bg-coffee">Next Stage</button>
             )}
 
             {/* View Button - Opens the public tracking page in a new tab */}
@@ -83,15 +90,16 @@ export default function Orders() {
               href={`/track/${o.trackingToken}`} 
               target="_blank" 
               rel="noreferrer"
-              className="bg-green-600 text-white px-3 py-1 rounded text-sm text-center"
+              className="rounded-lg border border-sage/30 bg-sage-light px-3 py-2 text-center text-sm font-medium text-sage transition hover:bg-sage hover:text-white"
             >
               View
             </a>
 
-            <button onClick={() => downloadSlip(o)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm">PDF Slip</button>
+            <button onClick={() => downloadSlip(o)} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-coffee transition hover:border-brass hover:bg-ivory">PDF Slip</button>
           </div>
         </div>
       ))}
+    </div>
     </div>
   );
 }

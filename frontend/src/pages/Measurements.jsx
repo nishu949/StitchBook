@@ -34,36 +34,36 @@ export default function Measurements() {
   };
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">Measurements</h2>
-      <select className="border p-2 rounded" value={garment} onChange={(e) => setGarment(e.target.value)}>
+    <div className="space-y-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-espresso">Measurements</h2>
+      <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm placeholder:capitalize placeholder:text-muted/70 focus:border-brass" value={garment} onChange={(e) => setGarment(e.target.value)}>
         {Object.keys(FIELDS).map((g) => <option key={g}>{g}</option>)}
       </select>
 
       {latest && (
-        <div className="bg-white p-3 rounded shadow">
-          <p className="text-sm text-gray-500">Latest set ({new Date(latest.createdAt).toLocaleString()})</p>
-          <p className="font-mono text-sm">{JSON.stringify(latest.values)}</p>
+        <div className="rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Latest set ({new Date(latest.createdAt).toLocaleString()})</p>
+          <p className="mt-2 break-words font-mono text-sm text-coffee">{JSON.stringify(latest.values)}</p>
         </div>
       )}
 
-      <form onSubmit={save} className="bg-white p-3 rounded shadow space-y-2">
-        <p className="font-semibold">Save new {garment} set (inches)</p>
-        <div className="grid grid-cols-2 gap-2">
+      <form onSubmit={save} className="space-y-4 rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-5">
+        <p className="font-semibold text-espresso">Save new {garment} set (inches)</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {FIELDS[garment].map((f) => (
-            <input key={f} className="border p-2 rounded" placeholder={f} type="number" step="0.1"
+            <input key={f} className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm placeholder:capitalize placeholder:text-muted/70 focus:border-brass" placeholder={f} type="number" step="0.1"
               value={values[f] ?? ""} onChange={(e) => setValues({ ...values, [f]: Number(e.target.value) })} />
           ))}
         </div>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded">Save New Set</button>
-        {msg && <p className="text-green-600 text-sm">{msg}</p>}
+        <button className="rounded-lg bg-espresso px-5 py-3 text-sm font-semibold text-white transition hover:bg-coffee">Save New Set</button>
+        {msg && <p className="text-sm font-medium text-sage">{msg}</p>}
       </form>
 
-      <div className="bg-white p-3 rounded shadow">
-        <p className="font-semibold mb-2">History ({history.length} sets)</p>
-        <ul className="text-sm space-y-1">
+      <div className="rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-5">
+        <p className="mb-3 font-semibold text-espresso">History ({history.length} sets)</p>
+        <ul className="space-y-2 text-sm text-coffee">
           {history.map((h) => (
-            <li key={h._id} className="border-b pb-1">
+            <li key={h._id} className="border-b border-line py-2 last:border-0">
               {new Date(h.createdAt).toLocaleString()} — {JSON.stringify(h.values)}
             </li>
           ))}

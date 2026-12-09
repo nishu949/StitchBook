@@ -5,33 +5,28 @@ import Customers from "./pages/Customers";
 import Measurements from "./pages/Measurements";
 import NewOrder from "./pages/NewOrder";
 import Orders from "./pages/Orders";
-import Staff from "./pages/Staff";
 import Track from "./pages/Track";
 import OrderDetail from "./pages/OrderDetail";
-
-const Protected = ({ children, roles }) => {
+import Staff from "./pages/Staff";
+const Protected = ({ children }) => {
   const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-
-  if (!token) return <Navigate to="/login" replace />;
-  if (roles && !roles.includes(role)) return <Navigate to="/orders" replace />;
-  return children;
+  return token ? children : <Navigate to="/login" />;
 };
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <Routes >
         <Route path="/login" element={<Login />} />
         <Route path="/track/:token" element={<Track />} />
-        <Route path="/orders/:token" element={<OrderDetail />} />
+       <Route path="/orders/:token" element={<OrderDetail />} />
         <Route path="/" element={<Protected><Layout /></Protected>}>
-          <Route index element={<Navigate to="/orders" replace />} />
+          <Route index element={<Navigate to="/orders" />} />
+          <Route path="customers" element={<Customers />} />
+          <Route path="customers/:id/measurements" element={<Measurements />} />
+          <Route path="orders/new" element={<NewOrder />} />
           <Route path="orders" element={<Orders />} />
-          <Route path="customers" element={<Protected roles={["owner"]}><Customers /></Protected>} />
-          <Route path="customers/:id/measurements" element={<Protected roles={["owner"]}><Measurements /></Protected>} />
-          <Route path="orders/new" element={<Protected roles={["owner"]}><NewOrder /></Protected>} />
-          <Route path="staff" element={<Protected roles={["owner"]}><Staff /></Protected>} />
+          <Route path="staff" element={<Staff />} />
         </Route>
       </Routes>
     </BrowserRouter>

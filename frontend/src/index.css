@@ -1,4 +1,36 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 @import "tailwindcss";
+
+@theme {
+  --color-ivory: #f6f2ea;
+  --color-paper: #fffdf9;
+  --color-espresso: #302923;
+  --color-coffee: #514238;
+  --color-leather: #a16d4b;
+  --color-brass: #b79a70;
+  --color-sage: #71806a;
+  --color-sage-light: #e8eee5;
+  --color-sand: #e8dfd2;
+  --color-muted: #786f66;
+  --color-line: #e8e0d5;
+}
+
+@layer base {
+  .stitchbook-shell {
+    color: var(--color-espresso);
+    background: var(--color-ivory);
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  .stitchbook-shell input,
+  .stitchbook-shell select {
+    color: var(--color-espresso);
+  }
+
+  .stitchbook-shell input:focus,
+  .stitchbook-shell select:focus {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 1px;
+  }
+}
+ 

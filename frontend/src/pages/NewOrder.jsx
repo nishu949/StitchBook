@@ -37,50 +37,50 @@ export default function NewOrder() {
   };
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-bold">New Order</h2>
-      {err && <p className="text-red-600">{err}</p>}
-      <form onSubmit={submit} className="bg-white p-4 rounded shadow space-y-3">
-        <label className="block">Customer
-          <select className="border p-2 rounded w-full" value={customerId}
+    <div className="space-y-6">
+      <h2 className="text-2xl font-semibold tracking-tight text-espresso">New Order</h2>
+      {err && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+      <form onSubmit={submit} className="space-y-5 rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-6">
+        <label className="block space-y-2 text-sm font-medium text-coffee">Customer
+          <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={customerId}
             onChange={(e) => setCustomerId(e.target.value)} required>
             <option value="">-- select --</option>
             {customers.map((c) => <option key={c._id} value={c._id}>{c.name} ({c.phone})</option>)}
           </select>
         </label>
 
-        <label className="block">Garment
-          <select className="border p-2 rounded w-full" value={garment} onChange={(e) => setGarment(e.target.value)}>
+        <label className="block space-y-2 text-sm font-medium text-coffee">Garment
+          <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={garment} onChange={(e) => setGarment(e.target.value)}>
             {["Blouse", "Kurta", "Shirt"].map((g) => <option key={g}>{g}</option>)}
           </select>
         </label>
 
-        <div className="bg-gray-50 p-3 rounded">
-          <p className="text-sm text-gray-600">Auto-filled latest measurements:</p>
-          <p className="font-mono text-sm">{latest ? JSON.stringify(latest.values) : "No measurements found — add first"}</p>
+        <div className="rounded-xl border border-sand bg-ivory p-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Auto-filled latest measurements:</p>
+          <p className="mt-2 break-words font-mono text-sm text-coffee">{latest ? JSON.stringify(latest.values) : "No measurements found — add first"}</p>
         </div>
 
-        <label className="block">Delivery Date
-          <input type="date" className="border p-2 rounded w-full" value={form.deliveryDate}
+        <label className="block space-y-2 text-sm font-medium text-coffee">Delivery Date
+          <input type="date" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.deliveryDate}
             onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })} required />
         </label>
-        <label className="block">Price
-          <input type="number" className="border p-2 rounded w-full" value={form.price}
+        <label className="block space-y-2 text-sm font-medium text-coffee">Price
+          <input type="number" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.price}
             onChange={(e) => setForm({ ...form, price: e.target.value })} required />
         </label>
-        <label className="block">Advance
-          <input type="number" className="border p-2 rounded w-full" value={form.advance}
+        <label className="block space-y-2 text-sm font-medium text-coffee">Advance
+          <input type="number" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.advance}
             onChange={(e) => setForm({ ...form, advance: e.target.value })} />
         </label>
-        <label className="block">Assign to staff (optional)
-          <select className="border p-2 rounded w-full" value={form.assignedTo}
+        <label className="block space-y-2 text-sm font-medium text-coffee">Assign to staff (optional)
+          <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.assignedTo}
             onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}>
             <option value="">-- unassigned --</option>
             {staffList.map((s) => <option key={s._id} value={s._id}>{s.name}</option>)}
           </select>
         </label>
 
-        <button className="bg-blue-600 text-white px-4 py-2 rounded" disabled={!latest}>
+        <button className="w-full rounded-lg bg-espresso px-5 py-3 text-sm font-semibold text-white transition hover:bg-coffee disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto" disabled={!latest}>
           Create Order
         </button>
       </form>

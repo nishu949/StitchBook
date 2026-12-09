@@ -1,4 +1,4 @@
-import { Outlet, Link, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
 
 export default function Layout() {
   const nav = useNavigate();
@@ -10,17 +10,17 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-blue-700 text-white p-3 flex flex-wrap gap-4 items-center">
-        <strong>StitchBook</strong>
-        <Link to="/orders">Orders</Link>
-        {role === "owner" && <Link to="/customers">Customers</Link>}
-        {role === "owner" && <Link to="/orders/new">New Order</Link>}
-        {role === "owner" && <Link to="/staff">Staff Management</Link>}
-        <span className="ml-auto text-sm opacity-80">{role}</span>
-        <button onClick={logout} className="bg-white text-blue-700 px-2 rounded">Logout</button>
+    <div className="stitchbook-shell min-h-screen">
+      <nav className="flex flex-wrap items-center gap-2 border-b border-line bg-paper/95 px-4 py-3 shadow-sm sm:gap-3 sm:px-6">
+        <strong className="mr-3 text-xl font-semibold tracking-tight text-espresso">StitchBook</strong>
+        <NavLink to="/orders" className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? "bg-sage-light text-sage" : "text-coffee hover:bg-ivory"}`}>Orders</NavLink>
+        {role === "owner" && <NavLink to="/customers" className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? "bg-sage-light text-sage" : "text-coffee hover:bg-ivory"}`}>Customers</NavLink>}
+        {role === "owner" && <NavLink to="/orders/new" className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? "bg-sage-light text-sage" : "text-coffee hover:bg-ivory"}`}>New Order</NavLink>}
+        {role === "owner" && <NavLink to="/staff" className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? "bg-sage-light text-sage" : "text-coffee hover:bg-ivory"}`}>Staff Management</NavLink>}
+        <span className="ml-auto text-xs font-semibold uppercase tracking-wider text-muted">{role}</span>
+        <button onClick={logout} className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-coffee transition hover:border-brass hover:bg-ivory">Logout</button>
       </nav>
-      <main className="p-4 max-w-4xl mx-auto"><Outlet /></main>
+      <main className="w-full max-w-none p-2"><Outlet /></main>
     </div>
   );
 }
