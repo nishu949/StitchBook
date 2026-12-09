@@ -37,7 +37,14 @@ export default function NewOrder() {
   };
 
   return (
-    <div className="space-y-6">
+     <div
+      className="stitchbook-shell box-border flex min-h-screen w-full items-center justify-center bg-cover bg-center bg-no-repeat px-4 py-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(246, 242, 234, 0.45), rgba(48, 41, 35, 0.30)), url('/images/neworder.png')",
+      }}
+    >
+    <div className="w-[60%] min-w-0 space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight text-espresso">New Order</h2>
       {err && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
       <form onSubmit={submit} className="space-y-5 rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-6">
@@ -84,6 +91,7 @@ export default function NewOrder() {
           Create Order
         </button>
       </form>
+    </div>
     </div>
   );
 }

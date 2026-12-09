@@ -36,6 +36,13 @@ export default function Staff() {
   };
 
   return (
+    <div
+      className="stitchbook-shell box-border flex min-h-screen w-full items-center justify-center bg-cover bg-center bg-no-repeat px-4 py-10"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(246, 242, 234, 0.45), rgba(48, 41, 35, 0.30)), url('/images/staff_page.webp')",
+      }}
+    >
     <div className="space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight text-espresso">Staff Management</h2>
 
@@ -86,6 +93,7 @@ export default function Staff() {
           </ul>
         )}
       </section>
+    </div>
     </div>
   );
 }
