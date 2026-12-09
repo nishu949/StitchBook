@@ -4,15 +4,19 @@ import api from "../api";
 
 export default function NewOrder() {
   const [customers, setCustomers] = useState([]);
-  const [staffList, setStaffList] = useState([]); // optional: owner can add staff via API/Postman
   const [customerId, setCustomerId] = useState("");
   const [garment, setGarment] = useState("Blouse");
   const [latest, setLatest] = useState(null);
   const [form, setForm] = useState({ deliveryDate: "", price: "", advance: "", assignedTo: "" });
   const [err, setErr] = useState("");
   const nav = useNavigate();
-
-  useEffect(() => { api.get("/customers").then(({ data }) => setCustomers(data)); }, []);
+ const [staffList, setStaffList] = useState([]);
+  useEffect(() => {
+    api.get("/customers").then(({ data }) => setCustomers(data));
+    api.get("/staff").then(({ data }) => setStaffList(data)).catch((error) => {
+      setErr(error.response?.data?.message || "Unable to load staff list");
+    });
+  }, []);
 
   // Auto-fill preview: whenever customer+garment changes, fetch latest measurement
   useEffect(() => {
@@ -25,7 +29,7 @@ export default function NewOrder() {
     e.preventDefault();
     setErr("");
     try {
-      await api.post("/orders", { customerId, garmentType: garment, ...form });
+      await api.post("/orders", { customerId,measurementSetId: latest?._id, garmentType: garment, ...form });
       nav("/orders");
     } catch (e) {
       setErr(e.response?.data?.message || "Failed");

@@ -3,6 +3,7 @@ import { nanoid } from "nanoid";
 import { body, validationResult } from "express-validator";
 import Order from "../models/Order.js";
 import MeasurementSet from "../models/MeasurementSet.js";
+import User from "../models/User.js";
 import { protect, allowRoles } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -17,7 +18,10 @@ router.post(
     body("customerId").notEmpty(),
     body("garmentType").isIn(["Blouse", "Kurta", "Shirt"]),
     body("deliveryDate").isISO8601(),
-    body("price").isNumeric(),
+    body("price").isFloat({ min: 0 }),
+    body("advance").optional({ values: "falsy" }).isFloat({ min: 0 }),
+    body("advance").optional({ values: "falsy" }).custom((value, { req }) => Number(value || 0) <= Number(req.body.price))
+      .withMessage("Advance cannot be greater than the order price"),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);
@@ -25,6 +29,12 @@ router.post(
 
     try {
       const { customerId, garmentType, assignedTo, deliveryDate, price, advance } = req.body;
+
+      // An assigned account must be a staff member.
+      if (assignedTo) {
+        const staff = await User.findOne({ _id: assignedTo, role: "staff" });
+        if (!staff) return res.status(400).json({ message: "Please select a valid staff member" });
+      }
 
       // Auto-fill: find latest measurement set for that garment
       const latestSet = await MeasurementSet.findOne({ customerId, garmentType }).sort({ createdAt: -1 });
@@ -34,7 +44,7 @@ router.post(
 
       // Unique order code
       const count = await Order.countDocuments();
-      const orderCode = `ORD-${1001 + count}`;
+      const orderCode = `ORD-${nanoid(6).toUpperCase()}`;
 
       const order = await Order.create({
         orderCode,

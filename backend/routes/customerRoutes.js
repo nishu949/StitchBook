@@ -22,7 +22,7 @@ router.get("/", async (req, res, next) => {
 // POST /api/customers
 router.post(
   "/",
-  [body("name").notEmpty(), body("phone").notEmpty()],
+  [body("name").trim().notEmpty(), body("phone").trim().notEmpty()],
   async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
@@ -56,7 +56,14 @@ router.get("/:id/measurements", async (req, res, next) => {
 // post /api/customers/:id/measurements  
 router.post(
   "/:id/measurements",
-  [body("garmentType").isIn(["Blouse", "Kurta", "Shirt"]), body("values").isObject()],
+  [
+    body("garmentType").isIn(["Blouse", "Kurta", "Shirt"]),
+    body("values").isObject({ strict: true }),
+    body("values").custom((values) =>
+      Object.keys(values).length > 0 &&
+      Object.values(values).every((value) => value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0)
+    ).withMessage("Measurements must contain non-negative numbers"),
+  ],
   async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });

@@ -15,7 +15,22 @@ import trackRoutes from "./routes/trackRoutes.js";
 dotenv.config();
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+// Keep local development origins and allow the deployed frontend through CLIENT_URL.
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://192.168.1.41:5173",
+  "https://stitchbook.vercel.app",
+  ...(process.env.CLIENT_URL || "").split(",").map((url) => url.trim()).filter(Boolean),
+];
+
+app.use(cors({
+  origin(origin, callback) {
+    // Requests from Postman and server-side clients do not send an Origin header.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+}));
 app.use(express.json());
 
 app.get("/", (req, res) => res.json({ ok: true, message: "StitchBook API" }));

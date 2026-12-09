@@ -20,9 +20,14 @@ export default function Orders() {
 
   // Generate PDF slip + QR in the browser
   const downloadSlip = async (order) => {
-    const trackUrl = `${window.location.origin}/track/${order.trackingToken}`;
+    // 1. Get the base URL from the environment variable
+  
+    const baseUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+    
+    // 2. Append the dynamic tracking token
+    const trackUrl = `${baseUrl}/track/${order.trackingToken}`;
 
-    // QR as data URL
+    // 3. Generate QR as data URL
     const qrDataUrl = await QRCode.toDataURL(trackUrl, { width: 200 });
 
     const doc = new jsPDF();
@@ -30,7 +35,7 @@ export default function Orders() {
     doc.text("StitchBook — Order Slip", 20, 25);
     doc.setFontSize(12);
     doc.text(`Order: ${order.orderCode}`, 20, 45);
-    doc.text(`Customer: ${order.customerId?.name}`, 20, 55);
+    doc.text(`Customer: ${order.customerId?.name || "N/A"}`, 20, 55);
     doc.text(`Garment: ${order.garmentType}`, 20, 65);
     doc.text(`Stage: ${order.stage}`, 20, 75);
     doc.text(`Delivery: ${new Date(order.deliveryDate).toLocaleDateString()}`, 20, 85);
@@ -45,6 +50,7 @@ export default function Orders() {
       y += 8;
     });
 
+    // 4. Add the QR code to the PDF
     doc.addImage(qrDataUrl, "PNG", 140, 40, 50, 50);
     doc.setFontSize(9);
     doc.text("Scan to track", 145, 95);
@@ -67,9 +73,21 @@ export default function Orders() {
               o.stage === "Ready" ? "bg-blue-200" :
               o.stage === "Stitching" ? "bg-yellow-200" : "bg-gray-200"
             }`}>{o.stage}</span>
+            
             {o.stage !== "Delivered" && (
               <button onClick={() => advance(o._id)} className="bg-gray-800 text-white px-3 py-1 rounded text-sm">Next Stage</button>
             )}
+
+            {/* View Button - Opens the public tracking page in a new tab */}
+            <a 
+              href={`/track/${o.trackingToken}`} 
+              target="_blank" 
+              rel="noreferrer"
+              className="bg-green-600 text-white px-3 py-1 rounded text-sm text-center"
+            >
+              View
+            </a>
+
             <button onClick={() => downloadSlip(o)} className="bg-blue-600 text-white px-3 py-1 rounded text-sm">PDF Slip</button>
           </div>
         </div>

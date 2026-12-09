@@ -11,11 +11,12 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-blue-700 text-white p-3 flex gap-4 items-center">
+      <nav className="bg-blue-700 text-white p-3 flex flex-wrap gap-4 items-center">
         <strong>StitchBook</strong>
         <Link to="/orders">Orders</Link>
         {role === "owner" && <Link to="/customers">Customers</Link>}
         {role === "owner" && <Link to="/orders/new">New Order</Link>}
+        {role === "owner" && <Link to="/staff">Staff Management</Link>}
         <span className="ml-auto text-sm opacity-80">{role}</span>
         <button onClick={logout} className="bg-white text-blue-700 px-2 rounded">Logout</button>
       </nav>
