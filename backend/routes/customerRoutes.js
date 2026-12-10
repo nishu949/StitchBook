@@ -22,7 +22,10 @@ router.get("/", async (req, res, next) => {
 // POST /api/customers
 router.post(
   "/",
-  [body("name").trim().notEmpty(), body("phone").trim().notEmpty()],
+  [
+    body("name").trim().notEmpty(),
+    body("phone").notEmpty().withMessage("Please enter a phone number.").bail().matches(/^[0-9]{10}$/).withMessage("Phone number must be exactly 10 digits."),
+  ],
   async (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
@@ -54,15 +57,22 @@ router.get("/:id/measurements", async (req, res, next) => {
 });
 
 // post /api/customers/:id/measurements  
+const MEASUREMENT_FIELDS = {
+  Blouse: ["chest", "waist", "shoulder", "sleeve"],
+  Kurta: ["chest", "length", "sleeve", "collar"],
+  Shirt: ["chest", "length", "sleeve", "collar"],
+};
+
 router.post(
   "/:id/measurements",
   [
     body("garmentType").isIn(["Blouse", "Kurta", "Shirt"]),
-    body("values").isObject({ strict: true }),
-    body("values").custom((values) =>
-      Object.keys(values).length > 0 &&
-      Object.values(values).every((value) => value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0)
-    ).withMessage("Measurements must contain non-negative numbers"),
+    body("values").isObject({ strict: true }).bail(),
+    body("values").custom((values, { req }) =>
+      MEASUREMENT_FIELDS[req.body.garmentType]?.every((field) =>
+        values[field] !== undefined && values[field] !== "" && Number.isFinite(Number(values[field])) && Number(values[field]) >= 0
+      )
+    ).withMessage("Please enter all measurements using zero or positive values."),
   ],
   async (req, res, next) => {
     const errors = validationResult(req);

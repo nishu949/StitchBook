@@ -20,7 +20,7 @@ router.get("/:token", async (req, res, next) => {
       createdAt: order.createdAt,
       deliveryDate: order.deliveryDate,
       updatedAt: order.updatedAt,
-      measurementSetId: order.measurementSetId, // <--- ADDED THIS
+      measurementSetId: order.measurementSetId, 
     });
   } catch (err) { next(err); }
 });

@@ -5,10 +5,16 @@ import api from "../api";
 export default function Login() {
   const [form, setForm] = useState({ email: "owner@demo.com", password: "Demo@123" });
   const [err, setErr] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const nav = useNavigate();
 
   const submit = async (e) => {
     e.preventDefault();
+    const errors = {};
+    if (!form.email.trim()) errors.email = "Please enter email.";
+    if (!form.password) errors.password = "Please enter password.";
+    if (Object.keys(errors).length) { setFieldErrors(errors); return; }
+    setFieldErrors({});
     try {
       const { data } = await api.post("/auth/login", form);
       localStorage.setItem("token", data.token);
@@ -27,7 +33,7 @@ export default function Login() {
           "linear-gradient(rgba(246, 242, 234, 0.48), rgba(48, 41, 35, 0.28)), url('/images/login_background.png')",
       }}
     >
-      <form onSubmit={submit} className="w-full max-w-md space-y-6 rounded-2xl border border-line bg-paper p-7 shadow-xl shadow-espresso/5 sm:p-9">
+      <form noValidate onSubmit={submit} className="w-full max-w-md space-y-6 rounded-2xl border border-line bg-paper p-7 shadow-xl shadow-espresso/5 sm:p-9">
         <div className="space-y-3 text-center">
           <span className="inline-flex rounded-full border border-sage/40 bg-sage/10 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sage">
             OWNER &amp; STAFF PORTAL
@@ -46,9 +52,11 @@ export default function Login() {
         </div>
         {err && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
         <input className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm transition placeholder:text-muted/70 focus:border-brass" value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" />
+          onChange={(e) => { setForm({ ...form, email: e.target.value }); setFieldErrors({ ...fieldErrors, email: "" }); }} placeholder="Email" />
+        {fieldErrors.email && <p className="text-sm text-red-700">{fieldErrors.email}</p>}
         <input className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm transition placeholder:text-muted/70 focus:border-brass" type="password" value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Password" />
+          onChange={(e) => { setForm({ ...form, password: e.target.value }); setFieldErrors({ ...fieldErrors, password: "" }); }} placeholder="Password" />
+        {fieldErrors.password && <p className="text-sm text-red-700">{fieldErrors.password}</p>}
         <button className="w-full rounded-lg bg-espresso px-4 py-3 text-sm font-semibold text-white transition hover:bg-coffee focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass">Log in</button>
       </form>
     </div>

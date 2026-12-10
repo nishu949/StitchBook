@@ -9,6 +9,9 @@ export default function NewOrder() {
   const [latest, setLatest] = useState(null);
   const [form, setForm] = useState({ deliveryDate: "", price: "", advance: "", assignedTo: "" });
   const [err, setErr] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const currentDate = new Date();
+  const today = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}-${String(currentDate.getDate()).padStart(2, "0")}`;
   const nav = useNavigate();
  const [staffList, setStaffList] = useState([]);
   useEffect(() => {
@@ -28,6 +31,18 @@ export default function NewOrder() {
   const submit = async (e) => {
     e.preventDefault();
     setErr("");
+    const errors = {};
+    if (!customerId) errors.customerId = "Please select a customer.";
+    if (!form.deliveryDate) errors.deliveryDate = "Please select a valid date.";
+    else if (form.deliveryDate < today) errors.deliveryDate = "Past dates are not allowed.";
+    if (form.price === "") errors.price = "Please enter the price.";
+    else if (form.price.startsWith("-") || Number(form.price) < 0) errors.price = "Price cannot be negative.";
+    else if (!/^\d+(?:\.\d+)?$/.test(form.price) || !Number.isFinite(Number(form.price))) errors.price = "Please enter a valid price.";
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
     try {
       await api.post("/orders", { customerId,measurementSetId: latest?._id, garmentType: garment, ...form });
       nav("/orders");
@@ -47,14 +62,15 @@ export default function NewOrder() {
     <div className="w-[60%] min-w-0 space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight text-espresso">New Order</h2>
       {err && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
-      <form onSubmit={submit} className="space-y-5 rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-6">
+      <form noValidate onSubmit={submit} className="space-y-5 rounded-xl border border-line bg-paper p-4 shadow-sm sm:p-6">
         <label className="block space-y-2 text-sm font-medium text-coffee">Customer
           <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={customerId}
-            onChange={(e) => setCustomerId(e.target.value)} required>
+            onChange={(e) => { setCustomerId(e.target.value); setFieldErrors({ ...fieldErrors, customerId: "" }); }} required>
             <option value="">-- select --</option>
             {customers.map((c) => <option key={c._id} value={c._id}>{c.name} ({c.phone})</option>)}
           </select>
         </label>
+        {fieldErrors.customerId && <p className="text-sm text-red-700">{fieldErrors.customerId}</p>}
 
         <label className="block space-y-2 text-sm font-medium text-coffee">Garment
           <select className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={garment} onChange={(e) => setGarment(e.target.value)}>
@@ -68,12 +84,20 @@ export default function NewOrder() {
         </div>
 
         <label className="block space-y-2 text-sm font-medium text-coffee">Delivery Date
-          <input type="date" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.deliveryDate}
-            onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })} required />
+          <input type="date" min={today} className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.deliveryDate}
+            onChange={(e) => { setForm({ ...form, deliveryDate: e.target.value }); setFieldErrors({ ...fieldErrors, deliveryDate: e.target.value && e.target.value < today ? "Past dates are not allowed." : "" }); }} required />
+          {fieldErrors.deliveryDate && <p className="text-sm text-red-700">{fieldErrors.deliveryDate}</p>}
         </label>
         <label className="block space-y-2 text-sm font-medium text-coffee">Price
-          <input type="number" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.price}
-            onChange={(e) => setForm({ ...form, price: e.target.value })} required />
+          <input type="text" inputMode="decimal" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.price}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (/^-?\d*\.?\d*$/.test(value)) {
+                setForm({ ...form, price: value });
+                setFieldErrors({ ...fieldErrors, price: value.startsWith("-") ? "Price cannot be negative." : "" });
+              }
+            }} required />
+          {fieldErrors.price && <p className="text-sm text-red-700">{fieldErrors.price}</p>}
         </label>
         <label className="block space-y-2 text-sm font-medium text-coffee">Advance
           <input type="number" className="w-full rounded-lg border border-line bg-white px-4 py-3 text-sm focus:border-brass" value={form.advance}

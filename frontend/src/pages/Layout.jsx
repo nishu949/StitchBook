@@ -1,10 +1,18 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import api from "../api";
 
 export default function Layout() {
   const nav = useNavigate();
   const role = localStorage.getItem("role");
 
-  const logout = () => {
+  const logout = async () => {
+    if (role === "owner") {
+      try {
+        await api.post("/auth/logout");
+      } catch {
+        // Local logout still proceeds if the API is unavailable.
+      }
+    }
     localStorage.clear();
     nav("/login");
   };

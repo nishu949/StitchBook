@@ -17,8 +17,15 @@ router.post(
   [
     body("customerId").notEmpty(),
     body("garmentType").isIn(["Blouse", "Kurta", "Shirt"]),
-    body("deliveryDate").isISO8601(),
-    body("price").isFloat({ min: 0 }),
+    body("deliveryDate").isISO8601().withMessage("Please select a valid date.").bail().custom((value) => value.slice(0, 10) >= new Date().toISOString().slice(0, 10)).withMessage("Past dates are not allowed."),
+    body("price").custom((value) => {
+      const price = String(value);
+      if (price.startsWith("-") && Number(price) < 0) throw new Error("Price cannot be negative.");
+      if (!/^\d+(?:\.\d+)?$/.test(price) || !Number.isFinite(Number(price))) {
+        throw new Error("Please enter a valid price.");
+      }
+      return true;
+    }),
     body("advance").optional({ values: "falsy" }).isFloat({ min: 0 }),
     body("advance").optional({ values: "falsy" }).custom((value, { req }) => Number(value || 0) <= Number(req.body.price))
       .withMessage("Advance cannot be greater than the order price"),
